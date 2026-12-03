@@ -1,0 +1,400 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>미소통신 대시보드</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap">
+<style>
+/* Layout: 세로 운영 보드 — 이번 달 퀵 비용 히어로 + 방문/퀵 카운터 + 공유메모, 깊은 그라데이션 + 글라스 카드. 광고는 전체화면 오버레이 */
+:root{
+  color-scheme:dark;
+  --ink:#eef1ff; --ink-dim:#b7c0ea; --ink-mut:#8690c4;
+  --accent:#5eead4; --accent2:#60a5fa; --accent3:#a78bfa;
+  --sk:#ff6b6b; --kt:#7aa2ff; --lg:#ff6bc1;
+  --good:#4ade80; --warn:#fbbf24;
+  --glass:rgba(255,255,255,.055); --glass-2:rgba(255,255,255,.085);
+  --stroke:rgba(255,255,255,.1); --stroke-2:rgba(255,255,255,.16);
+  --card-sh:0 10px 36px rgba(4,6,24,.42);
+  --disp:"Black Han Sans","Noto Sans KR",system-ui,sans-serif;
+  --disp2:"Jua","Noto Sans KR",system-ui,sans-serif;
+  --body:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:var(--ink);
+  font-family:var(--body);
+  -webkit-text-size-adjust:100%;
+  background:
+    radial-gradient(1100px 560px at 12% -8%, #2d2a7a 0%, rgba(45,42,122,0) 58%),
+    radial-gradient(900px 520px at 108% 2%, #15489a 0%, rgba(21,72,154,0) 55%),
+    radial-gradient(800px 600px at 50% 120%, #3b1174 0%, rgba(59,17,116,0) 60%),
+    linear-gradient(162deg,#080b22 0%,#0d1230 48%,#120a33 100%);
+  background-attachment:fixed;}
+.wrap{min-height:100%;display:flex;flex-direction:column;
+  padding-left:max(15px,env(safe-area-inset-left,0px));
+  padding-right:max(15px,env(safe-area-inset-right,0px));}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:16px 6px}
+.brand{display:flex;align-items:baseline;gap:9px;min-width:0}
+.brand b{font-family:var(--disp);font-size:1.95rem;letter-spacing:.01em;font-weight:400;
+  background:linear-gradient(92deg,var(--accent),var(--accent2) 55%,var(--accent3));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 16px rgba(94,234,212,.28))}
+.brand small{font-family:var(--disp2);color:var(--accent);font-size:1.02rem;font-weight:400;letter-spacing:.01em}
+.today{color:var(--ink-dim);font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+main{flex:1;display:flex;flex-direction:column;gap:14px;padding-bottom:88px}
+.card{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--stroke);border-radius:19px;padding:13px;box-shadow:var(--card-sh)}
+.card h2{font-family:var(--disp2);margin:0 0 9px;font-size:1.02rem;font-weight:400;letter-spacing:.01em;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.card h2 .n{margin-left:auto;font-size:.82rem;color:var(--ink-mut);font-weight:700}
+/* 히어로: 이번 달 퀵 */
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:13px 16px 12px;
+  background:linear-gradient(140deg,rgba(94,234,212,.14),rgba(96,165,250,.12) 45%,rgba(167,139,250,.16));
+  border:1px solid var(--stroke-2);box-shadow:var(--card-sh)}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:190px;height:190px;border-radius:50%;
+  background:radial-gradient(circle,rgba(94,234,212,.3),transparent 70%);pointer-events:none}
+.hero .lbl{font-family:var(--disp2);font-size:.88rem;font-weight:400;letter-spacing:.02em;color:var(--accent)}
+.hero .amt{font-family:var(--disp);margin-top:3px;font-size:2.1rem;line-height:1;font-weight:400;letter-spacing:0;font-variant-numeric:tabular-nums;
+  background:linear-gradient(92deg,#fff,var(--accent) 125%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 22px rgba(94,234,212,.22))}
+.hero .amt .won{font-size:1rem;font-weight:800;-webkit-text-fill-color:var(--ink-dim);margin-right:3px}
+.hero .sub{margin-top:6px;display:flex;gap:14px;flex-wrap:wrap;color:var(--ink-dim);font-size:.86rem;font-weight:700}
+.hero .sub b{color:#fff;font-variant-numeric:tabular-nums}
+.hero .mini{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.hero .mini span{font-size:.78rem;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--stroke)}
+.hero .mini .sk{color:var(--sk)}.hero .mini .kt{color:var(--kt)}.hero .mini .lg{color:var(--lg)}
+/* 탭 버튼(카운터) */
+.btnrow{display:grid;gap:11px}
+.btnrow.two{grid-template-columns:1fr 1fr}
+.btnrow.three{grid-template-columns:1fr 1fr 1fr}
+.tapbtn{appearance:none;border:1px solid var(--stroke);background:var(--glass-2);color:var(--ink);
+  border-radius:15px;padding:11px 8px 9px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:transform .07s ease,box-shadow .15s ease,border-color .15s ease;-webkit-tap-highlight-color:transparent;position:relative;overflow:hidden}
+.tapbtn:active{transform:scale(.955)}
+.tapbtn:disabled{opacity:.45;cursor:default}
+.tapbtn .lb{font-size:1.02rem;font-weight:800;letter-spacing:-.01em}
+.tapbtn .ct{font-family:var(--disp);font-size:1.9rem;font-weight:400;line-height:1;font-variant-numeric:tabular-nums}
+.tapbtn .u{font-size:.72rem;color:var(--ink-mut);font-weight:700}
+.tapbtn:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.tapbtn.sk{border-color:color-mix(in srgb,var(--sk) 45%,var(--stroke))}
+.tapbtn.sk .lb,.tapbtn.sk .ct{color:var(--sk)} .tapbtn.sk:active{box-shadow:0 0 0 2px color-mix(in srgb,var(--sk) 55%,transparent),0 8px 26px color-mix(in srgb,var(--sk) 30%,transparent)}
+.tapbtn.kt{border-color:color-mix(in srgb,var(--kt) 45%,var(--stroke))}
+.tapbtn.kt .lb,.tapbtn.kt .ct{color:var(--kt)} .tapbtn.kt:active{box-shadow:0 0 0 2px color-mix(in srgb,var(--kt) 55%,transparent),0 8px 26px color-mix(in srgb,var(--kt) 30%,transparent)}
+.tapbtn.lg{border-color:color-mix(in srgb,var(--lg) 45%,var(--stroke))}
+.tapbtn.lg .lb,.tapbtn.lg .ct{color:var(--lg)} .tapbtn.lg:active{box-shadow:0 0 0 2px color-mix(in srgb,var(--lg) 55%,transparent),0 8px 26px color-mix(in srgb,var(--lg) 30%,transparent)}
+.tapbtn.v .lb{color:var(--accent)} .tapbtn.v .ct{color:#fff}
+.tapbtn.v:active{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent2) 55%,transparent),0 8px 26px color-mix(in srgb,var(--accent2) 28%,transparent)}
+.sumline{margin-top:12px;display:flex;align-items:baseline;gap:7px;color:var(--ink-mut);font-size:.9rem;font-weight:700}
+.sumline b{color:#fff;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.qtotal{margin-top:10px;color:var(--ink-dim);font-size:.92rem;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+.qtotal b{color:#fff}
+.qtotal .qhint{color:var(--ink-mut);font-size:.78rem;font-weight:600;margin-left:4px}
+.logdel{appearance:none;border:none;background:transparent;color:var(--ink-mut);font-size:1rem;cursor:pointer;padding:2px 5px;margin-left:6px;border-radius:6px;line-height:1}
+.logdel:active{color:var(--sk)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:40;
+  background:rgba(18,24,44,.96);border:1px solid var(--stroke-2);border-radius:999px;padding:8px 9px 8px 17px;
+  display:flex;align-items:center;gap:12px;box-shadow:var(--card-sh);backdrop-filter:blur(10px);max-width:92vw}
+.toast span{font-weight:800;font-size:.92rem;color:var(--ink);white-space:nowrap}
+.toast button{appearance:none;border:none;border-radius:999px;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#08142a;font:inherit;font-weight:800;padding:7px 16px;cursor:pointer}
+/* 공유 메모 */
+.notes{display:flex;flex-direction:column;gap:7px;margin-bottom:9px}
+.note{background:linear-gradient(180deg,rgba(94,234,212,.08),rgba(255,255,255,.04));
+  border:1px solid var(--stroke);border-left:3px solid var(--accent);border-radius:12px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start}
+.note .tx{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;font-size:.95rem;font-weight:600;line-height:1.45}
+.note .meta{color:var(--ink-mut);font-size:.72rem;font-weight:700;margin-top:4px}
+.note .del{appearance:none;border:none;background:transparent;color:var(--ink-mut);font-size:1.05rem;cursor:pointer;padding:2px 4px;border-radius:6px}
+.note .del:active{color:var(--sk)}
+.empty{color:var(--ink-mut);font-size:.9rem;padding:9px 2px;font-weight:600;line-height:1.5}
+.addrow{display:flex;gap:9px}
+.addrow textarea{flex:1;min-width:0;resize:none;border:1px solid var(--stroke);border-radius:13px;padding:11px 13px;
+  font:inherit;font-size:.95rem;background:rgba(255,255,255,.05);color:var(--ink);min-height:46px}
+.addrow textarea::placeholder{color:var(--ink-mut)}
+.addrow textarea:focus{outline:none;border-color:var(--accent)}
+.btn{appearance:none;border:none;border-radius:13px;padding:0 17px;font:inherit;font-weight:800;cursor:pointer;
+  background:linear-gradient(120deg,var(--accent),var(--accent2));color:#08142a;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:default}
+/* 기록 */
+.seg{display:flex;gap:8px;margin-bottom:12px}
+.seg button{flex:1;appearance:none;border:1px solid var(--stroke);background:var(--glass);color:var(--ink-dim);
+  border-radius:13px;padding:10px;font:inherit;font-weight:800;cursor:pointer;backdrop-filter:blur(8px)}
+.seg button[aria-pressed=true]{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#08142a;border-color:transparent}
+.seg.type button[aria-pressed=true]{background:var(--glass-2);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--stroke))}
+.logsum{color:var(--ink);font-weight:800;font-size:1rem;padding:2px 4px 12px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.logsum .mut{color:var(--ink-mut)}
+.banner{background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.28);border-radius:14px;padding:12px 14px;
+  color:var(--ink-dim);font-size:.88rem;font-weight:600;line-height:1.55;margin-bottom:12px}
+.banner b{color:#fff}
+.log{display:flex;flex-direction:column;gap:10px}
+.logitem{background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--stroke);border-radius:15px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.logitem .hd{display:flex;align-items:center;gap:9px}
+.pill{font-size:.78rem;font-weight:800;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--stroke)}
+.pill.sk{color:var(--sk)}.pill.kt{color:var(--kt)}.pill.lg{color:var(--lg)}.pill.v{color:var(--accent)}
+.logitem .tm{color:var(--ink-mut);font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;margin-left:auto}
+.logitem .amtval{color:#fff;font-weight:800;font-size:.9rem;font-variant-numeric:tabular-nums}
+.logitem .amtval.free{color:var(--good)}
+.row2{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.logitem input.memo,.logitem input.won{border:1px solid var(--stroke);border-radius:10px;padding:9px 11px;font:inherit;font-size:.9rem;background:rgba(255,255,255,.05);color:var(--ink)}
+.logitem input.memo{width:100%}
+.logitem input.won{width:118px;text-align:right;font-variant-numeric:tabular-nums}
+.logitem input::placeholder{color:var(--ink-mut)}
+.logitem input:focus{outline:none;border-color:var(--accent)}
+.freebtn{appearance:none;border:1px solid var(--stroke);background:rgba(255,255,255,.05);color:var(--ink-dim);
+  border-radius:999px;padding:8px 13px;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.freebtn[aria-pressed=true]{background:color-mix(in srgb,var(--good) 24%,transparent);color:var(--good);border-color:color-mix(in srgb,var(--good) 50%,transparent)}
+.wonwrap{display:flex;align-items:center;gap:5px;color:var(--ink-mut);font-weight:800}
+/* 하단 탭 */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;
+  background:linear-gradient(180deg,rgba(10,13,38,.4),rgba(10,13,38,.86));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--stroke);
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs button{appearance:none;border:none;background:transparent;color:var(--ink-mut);font:inherit;font-weight:800;
+  padding:12px 4px 13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.78rem}
+nav.tabs button .ic{font-size:1.3rem;line-height:1}
+nav.tabs button[aria-pressed=true]{color:var(--accent)}
+nav.tabs button.adtab[aria-pressed=true]{color:var(--good)}
+/* 광고 */
+.ad{position:fixed;inset:0;z-index:50;background:#05081c;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ad img{max-width:100%;max-height:100%;object-fit:contain}
+.ad .ph{text-align:center;padding:24px}
+.ad .ph .lg{font-size:2.6rem;font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(92deg,var(--accent),var(--accent2),var(--accent3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.ad .ph p{margin:14px 0 0;font-size:1rem;line-height:1.6;color:var(--ink-mut)}
+.ad .exit{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2;
+  appearance:none;border:none;border-radius:999px;width:46px;height:46px;font-size:1.3rem;cursor:pointer;background:rgba(255,255,255,.14);color:#fff;backdrop-filter:blur(4px)}
+.ad .dots{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:center;gap:7px}
+.ad .dots i{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.3)}
+.ad .dots i.on{background:#fff}
+.ad .up{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:calc(16px + env(safe-area-inset-right,0px));z-index:2}
+.ad .up label{display:inline-block;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:10px 16px;font-weight:800;font-size:.85rem;cursor:pointer;backdrop-filter:blur(4px)}
+.ad .up input{position:absolute;width:1px;height:1px;opacity:0}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><b>미소통신</b><small>상담 보드</small></div>
+    <div class="today" id="today">—</div>
+  </header>
+
+  <main>
+    <section id="view-dash">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <!-- 퀵 -->
+        <div class="card">
+          <h2>🛵 퀵 <span class="n">탭 = 1건 · 잘못 누르면 "취소"</span></h2>
+          <div class="btnrow three">
+            <button class="tapbtn sk" data-quick="SK"><span class="lb">SK</span><span class="ct" id="q-SK">0</span><span class="u">이번달</span></button>
+            <button class="tapbtn kt" data-quick="KT"><span class="lb">KT</span><span class="ct" id="q-KT">0</span><span class="u">이번달</span></button>
+            <button class="tapbtn lg" data-quick="LG"><span class="lb">LG</span><span class="ct" id="q-LG">0</span><span class="u">이번달</span></button>
+          </div>
+          <div class="qtotal">이번 달 <b id="monCnt">0</b>건 · 비용 <b id="monAmt">₩0</b><span class="qhint">금액은 기록 탭에서</span></div>
+        </div>
+
+        <!-- 방문 -->
+        <div class="card">
+          <h2>👥 오늘 방문 <span class="n" id="visitN">—</span></h2>
+          <div class="btnrow two">
+            <button class="tapbtn v" data-visit="상담"><span class="lb">상담</span><span class="ct" id="v-상담">0</span><span class="u">명</span></button>
+            <button class="tapbtn v" data-visit="단순"><span class="lb">단순</span><span class="ct" id="v-단순">0</span><span class="u">명</span></button>
+          </div>
+          <div class="sumline">오늘 방문 <b id="visitTotal">0</b>명</div>
+        </div>
+
+        <!-- 공유 메모 -->
+        <div class="card">
+          <h2>📌 공유 메모 <span class="n">모든 기기 공유</span></h2>
+          <div class="notes" id="notes"><div class="empty">메모를 불러오는 중…</div></div>
+          <div class="addrow">
+            <textarea id="noteText" placeholder="놓친 손님, 전달사항… (모두가 봐요)" rows="1"></textarea>
+            <button class="btn" id="noteAdd">붙이기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-log" class="hide">
+      <div class="seg" role="tablist">
+        <button id="seg-month" aria-pressed="true">이번 달</button>
+        <button id="seg-today" aria-pressed="false">오늘</button>
+        <button id="seg-all" aria-pressed="false">전체</button>
+      </div>
+      <div class="seg type" role="tablist">
+        <button id="type-all" aria-pressed="true">전체</button>
+        <button id="type-q" aria-pressed="false">🛵 퀵</button>
+        <button id="type-v" aria-pressed="false">👥 방문</button>
+      </div>
+      <div class="banner">퀵마다 <b>금액</b>을 입력하면 이번 달 합계에 반영돼요. <b>무료</b>는 0원. 각 건에 <b>메모</b>도 남길 수 있어요.</div>
+      <div class="log" id="log"><div class="empty">기록을 불러오는 중…</div></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button id="tab-dash" aria-pressed="true"><span class="ic">📊</span>대시보드</button>
+    <button id="tab-log" aria-pressed="false"><span class="ic">📋</span>기록</button>
+    <button id="tab-ad" class="adtab" aria-pressed="false"><span class="ic">📺</span>광고</button>
+  </nav>
+  <div class="toast hide" id="toast"><span id="toastMsg"></span><button id="toastUndo">취소</button></div>
+</div>
+
+<div class="ad hide" id="adOverlay" role="dialog" aria-label="광고 화면">
+  <button class="exit" id="adExit" aria-label="광고 닫기">✕</button>
+  <div id="adStage"><div class="ph"><div class="lg">미소통신</div><p>광고 이미지를 추가하면 여기에서<br>전체화면으로 돌아갑니다.</p></div></div>
+  <div class="dots hide" id="adDots"></div>
+  <div class="up" id="adUp" hidden><label>＋ 광고 추가<input type="file" id="adFile" accept="image/*" multiple></label></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var state={visits:[],quicks:[],notes:[],ads:[],canWrite:true,view:"dash",seg:"month",typeSeg:"all",adIdx:0};
+  var adTimer=null,LS="misotong_board_v1";
+  var $=function(id){return document.getElementById(id);};
+  function sT(id,v){var e=$(id);if(e)e.textContent=v;}
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function load(){try{var o=JSON.parse(localStorage.getItem(LS)||"{}");state.visits=o.visits||[];state.quicks=o.quicks||[];state.notes=o.notes||[];state.ads=o.ads||[];}catch(e){}}
+  function save(){try{localStorage.setItem(LS,JSON.stringify({visits:state.visits,quicks:state.quicks,notes:state.notes,ads:state.ads}));}catch(e){}}
+  function byId(arr,id){for(var i=0;i<arr.length;i++)if(arr[i].id===id)return arr[i];return null;}
+  function removeItem(coll,id){state[coll]=state[coll].filter(function(x){return x.id!==id;});save();renderAll();if(state.view==="ad")renderAd();}
+  function p2(n){return String(n).padStart(2,"0");}
+  function todayKey(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());}
+  function ymKey(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1);}
+  function won(n){try{return Number(n||0).toLocaleString("ko-KR");}catch(e){return String(n||0);}}
+  function fmtTime(ts){try{return new Date(ts).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});}catch(e){return"";}}
+  function fmtDay(ts){try{return new Date(ts).toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"});}catch(e){return"";}}
+  function todayLabel(){try{return new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"});}catch(e){return todayKey();}}
+
+  function renderHero(){
+    var ym=ymKey(),cnt=0,amt=0,byc={SK:0,KT:0,LG:0};
+    state.quicks.forEach(function(r){ if(r.ym===ym){cnt++;amt+=Number(r.amount)||0;if(byc[r.carrier]!=null)byc[r.carrier]++;} });
+    sT("monCnt",cnt);sT("monAmt","₩"+won(amt));
+    sT("q-SK",byc.SK);sT("q-KT",byc.KT);sT("q-LG",byc.LG);
+  }
+  function renderVisits(){
+    var tk=todayKey(),v={상담:0,단순:0};
+    state.visits.forEach(function(r){if(r.date===tk&&v[r.kind]!=null)v[r.kind]++;});
+    $("v-상담").textContent=v["상담"];$("v-단순").textContent=v["단순"];
+    var t=v["상담"]+v["단순"];$("visitTotal").textContent=t;$("visitN").textContent=t+"명";
+  }
+  function renderNotes(){
+    var el=$("notes");el.textContent="";
+    if(!state.notes.length){var e=document.createElement("div");e.className="empty";e.textContent="아직 메모가 없어요. 아래에 적어 붙여보세요.";el.appendChild(e);return;}
+    state.notes.forEach(function(n){
+      var d=document.createElement("div");d.className="note";
+      var tx=document.createElement("div");tx.className="tx";tx.textContent=String(n.text||"");
+      var m=document.createElement("div");m.className="meta";m.textContent=fmtDay(n.ts)+" "+fmtTime(n.ts);tx.appendChild(m);
+      var del=document.createElement("button");del.className="del";del.setAttribute("aria-label","삭제");del.textContent="✕";
+      del.onclick=function(){removeItem("notes",n.id);};
+      d.appendChild(tx);d.appendChild(del);el.appendChild(d);
+    });
+  }
+  function logRows(){
+    var rows=[];
+    state.visits.forEach(function(r){rows.push({t:"v",id:r.id,kind:r.kind,ts:r.ts,date:r.date,memo:r.memo||""});});
+    state.quicks.forEach(function(r){rows.push({t:"q",id:r.id,carrier:r.carrier,ts:r.ts,date:r.date,ym:r.ym,amount:r.amount||0,free:r.free===true,memo:r.memo||""});});
+    rows.sort(function(a,b){return b.ts-a.ts;});
+    if(state.seg==="today"){var tk=todayKey();rows=rows.filter(function(r){return r.date===tk;});}
+    else if(state.seg==="month"){var ym=ymKey();rows=rows.filter(function(r){return (r.ym||r.date.slice(0,7))===ym;});}
+    if(state.typeSeg==="q")rows=rows.filter(function(r){return r.t==="q";});
+    else if(state.typeSeg==="v")rows=rows.filter(function(r){return r.t==="v";});
+    return rows;
+  }
+  function renderLog(){
+    var el=$("log");el.textContent="";
+    var rows=logRows();
+    var qc=0,qa=0,vc=0;rows.forEach(function(r){if(r.t==="q"){qc++;qa+=Number(r.amount)||0;}else vc++;});
+    var sum=document.createElement("div");sum.className="logsum";
+    var a=[];if(state.typeSeg!=="v")a.push("🛵 퀵 "+qc+"건  ₩"+won(qa));if(state.typeSeg!=="q")a.push("👥 방문 "+vc+"명");
+    sum.innerHTML=a.map(function(s){return s;}).join('<span class="mut">    ·    </span>');
+    el.appendChild(sum);
+    if(!rows.length){var e=document.createElement("div");e.className="empty";e.textContent="기록이 아직 없어요.";el.appendChild(e);return;}
+    rows.forEach(function(r){
+      var it=document.createElement("div");it.className="logitem";
+      var hd=document.createElement("div");hd.className="hd";
+      var pill=document.createElement("span");
+      if(r.t==="v"){pill.className="pill v";pill.textContent="방문·"+r.kind;}
+      else{var cc=(r.carrier||"").toLowerCase();pill.className="pill "+cc;pill.textContent="퀵·"+r.carrier;}
+      var tm=document.createElement("span");tm.className="tm";tm.textContent=fmtDay(r.ts)+" "+fmtTime(r.ts);
+      hd.appendChild(pill);
+      if(r.t==="q"){var av=document.createElement("span");av.className="amtval"+(r.free?" free":"");av.textContent=r.free?"무료":("₩"+won(r.amount));hd.appendChild(av);}
+      hd.appendChild(tm);
+      var ld=document.createElement("button");ld.className="logdel";ld.textContent="✕";ld.setAttribute("aria-label","삭제");
+      ld.onclick=function(){removeItem(r.t==="q"?"quicks":"visits",r.id);};
+      hd.appendChild(ld);
+      it.appendChild(hd);
+      // 퀵: 금액 입력
+      if(r.t==="q"){
+        var row=document.createElement("div");row.className="row2";
+        var fb=document.createElement("button");fb.className="freebtn";fb.type="button";fb.textContent="무료";
+        fb.setAttribute("aria-pressed",r.free?"true":"false");
+        var ww=document.createElement("span");ww.className="wonwrap";ww.textContent="₩";
+        var won_i=document.createElement("input");won_i.className="won";won_i.type="number";won_i.inputMode="numeric";won_i.placeholder="금액";
+        won_i.value=r.free?"":(r.amount?r.amount:"");won_i.disabled=!state.canWrite||r.free;
+        ww.appendChild(won_i);
+        fb.onclick=function(){var o=byId(state.quicks,r.id);if(!o)return;o.free=!o.free;if(o.free)o.amount=0;else o.amount=Number(won_i.value)||0;save();renderHero();renderLog();};
+        var tmr=null;
+        won_i.oninput=function(){clearTimeout(tmr);tmr=setTimeout(function(){var o=byId(state.quicks,r.id);if(!o)return;o.amount=Number(won_i.value)||0;o.free=false;save();renderHero();},500);};
+        row.appendChild(fb);row.appendChild(ww);it.appendChild(row);
+      }
+      // 메모
+      var memo=document.createElement("input");memo.className="memo";memo.type="text";memo.value=r.memo;
+      memo.placeholder=(r.t==="q"?"퀵 메모 (거래처 등)":"이 손님 메모 (놓친 이유 등)");memo.disabled=!state.canWrite;
+      var mt=null;
+      memo.oninput=function(){clearTimeout(mt);mt=setTimeout(function(){var o=byId(r.t==="q"?state.quicks:state.visits,r.id);if(o){o.memo=memo.value;save();}},500);};
+      it.appendChild(memo);
+      el.appendChild(it);
+    });
+  }
+  function renderAll(){renderHero();renderVisits();renderNotes();if(state.view==="log")renderLog();}
+
+  // 광고
+  function renderAd(){
+    var stage=$("adStage"),dots=$("adDots");
+    if(!state.ads.length){stage.innerHTML='<div class="ph"><div class="lg">미소통신</div><p>광고 이미지를 추가하면 여기에서<br>전체화면으로 돌아갑니다.</p></div>';dots.classList.add("hide");return;}
+    if(state.adIdx>=state.ads.length)state.adIdx=0;
+    stage.textContent="";var img=document.createElement("img");img.alt="광고";img.src=state.ads[state.adIdx].url;stage.appendChild(img);
+    dots.classList.remove("hide");dots.textContent="";
+    state.ads.forEach(function(_,i){var d=document.createElement("i");if(i===state.adIdx)d.className="on";dots.appendChild(d);});
+  }
+  function startAd(){$("adOverlay").classList.remove("hide");state.view="ad";setTabs();$("adUp").hidden=false;renderAd();
+    if(adTimer)clearInterval(adTimer);adTimer=setInterval(function(){if(state.ads.length>1){state.adIdx=(state.adIdx+1)%state.ads.length;renderAd();}},9000);}
+  function stopAd(){$("adOverlay").classList.add("hide");if(adTimer){clearInterval(adTimer);adTimer=null;}setView("dash");}
+
+  function setTabs(){$("tab-dash").setAttribute("aria-pressed",state.view==="dash");$("tab-log").setAttribute("aria-pressed",state.view==="log");$("tab-ad").setAttribute("aria-pressed",state.view==="ad");}
+  function setView(v){state.view=v;setTabs();$("view-dash").classList.toggle("hide",v!=="dash");$("view-log").classList.toggle("hide",v!=="log");if(v==="log")renderLog();window.scrollTo(0,0);}
+
+  var toastT=null;
+  function showToast(msg,undoFn){var t=$("toast");if(!t)return;sT("toastMsg",msg);$("toastUndo").onclick=function(){undoFn();hideToast();};t.classList.remove("hide");clearTimeout(toastT);toastT=setTimeout(hideToast,4000);}
+  function hideToast(){var t=$("toast");if(t)t.classList.add("hide");}
+  function addQuick(c){var id=uid();state.quicks.push({id:id,carrier:c,ts:Date.now(),date:todayKey(),ym:ymKey(),amount:0,free:false,memo:""});save();renderAll();showToast("🛵 "+c+" 퀵 +1",function(){removeItem("quicks",id);});}
+  function addVisit(k){var id=uid();state.visits.push({id:id,kind:k,ts:Date.now(),date:todayKey(),memo:""});save();renderAll();showToast("👥 "+k+" 방문 +1",function(){removeItem("visits",id);});}
+  function addNote(){var ta=$("noteText"),t=ta.value.trim();if(!t)return;state.notes.unshift({id:uid(),text:t,ts:Date.now()});save();renderNotes();ta.value="";ta.style.height="";}
+
+  function wire(){
+    document.querySelectorAll("[data-quick]").forEach(function(b){b.addEventListener("click",function(){addQuick(b.getAttribute("data-quick"));});});
+    document.querySelectorAll("[data-visit]").forEach(function(b){b.addEventListener("click",function(){addVisit(b.getAttribute("data-visit"));});});
+    $("noteAdd").addEventListener("click",addNote);
+    $("noteText").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,120)+"px";});
+    $("tab-dash").addEventListener("click",function(){setView("dash");});
+    $("tab-log").addEventListener("click",function(){setView("log");});
+    $("tab-ad").addEventListener("click",startAd);
+    $("adExit").addEventListener("click",stopAd);
+    function segset(s,el){state.seg=s;["seg-month","seg-today","seg-all"].forEach(function(i){$(i).setAttribute("aria-pressed",i===el);});renderLog();}
+    $("seg-month").addEventListener("click",function(){segset("month","seg-month");});
+    $("seg-today").addEventListener("click",function(){segset("today","seg-today");});
+    $("seg-all").addEventListener("click",function(){segset("all","seg-all");});
+    function typeset(s,el){state.typeSeg=s;["type-all","type-q","type-v"].forEach(function(i){$(i).setAttribute("aria-pressed",i===el);});renderLog();}
+    $("type-all").addEventListener("click",function(){typeset("all","type-all");});
+    $("type-q").addEventListener("click",function(){typeset("q","type-q");});
+    $("type-v").addEventListener("click",function(){typeset("v","type-v");});
+    var af=$("adFile");if(af)af.addEventListener("change",onAdFiles);
+    $("today").textContent=todayLabel();setInterval(function(){$("today").textContent=todayLabel();},60000);
+  }
+  function onAdFiles(e){var files=Array.prototype.slice.call(e.target.files||[]);e.target.value="";
+    (function nx(i){if(i>=files.length)return;var fr=new FileReader();fr.onload=function(){state.ads.push({id:uid(),url:fr.result,ts:Date.now()});save();if(state.view==="ad")renderAd();nx(i+1);};fr.onerror=function(){nx(i+1);};fr.readAsDataURL(files[i]);})(0);}
+
+  function boot(){ load(); wire(); renderAll(); }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+})();
+</script>
